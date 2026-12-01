@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cash Runway Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: one working column. Inputs on top, the answer next, the month-by-month table last. Rules, not boxes. Matches the SageWell site (moss on sand). */
+:root {
+  --bg: #F1EDE4;
+  --ink: #2B3323;
+  --body: #4E5242;
+  --muted: #7A7D6C;
+  --rule: rgba(43, 51, 35, .14);
+  --rule-strong: #2B3323;
+  --moss: #4A5A30;
+  --sand: #D9C9A3;
+  --field: #FBF9F4;
+  --warn: #8A5A12;
+  --bad: #9A3324;
+  --font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1B1E17; --ink: #ECE8DD; --body: #C4C3B5; --muted: #9A9C8C; --rule: rgba(236, 232, 221, .14); --rule-strong: #ECE8DD;
+    --moss: #B5C48F; --sand: #5E5640; --field: #23271E; --warn: #E0B25E; --bad: #F08F7C; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1B1E17; --ink: #ECE8DD; --body: #C4C3B5; --muted: #9A9C8C; --rule: rgba(236, 232, 221, .14); --rule-strong: #ECE8DD;
+  --moss: #B5C48F; --sand: #5E5640; --field: #23271E; --warn: #E0B25E; --bad: #F08F7C; color-scheme: dark;
+}
+html, body { background: var(--bg); }
+body { color: var(--body); font-family: var(--font); font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+.wrap { max-width: 860px; margin: 0 auto; padding-block: 48px 72px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.brand { font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; }
+h1 { font-size: clamp(30px, 5vw, 42px); line-height: 1.1; font-weight: 700; letter-spacing: -.02em; color: var(--ink); margin: 0 0 14px; text-wrap: balance; }
+.lede { max-width: 60ch; margin: 0 0 8px; }
+.note { font-size: 13px; color: var(--muted); margin: 0; }
+h2 { font-size: 20px; font-weight: 700; color: var(--ink); margin: 0 0 4px; text-wrap: balance; }
+.hint { font-size: 14px; color: var(--muted); margin: 0 0 14px; }
+section { padding-top: 36px; margin-top: 36px; border-top: 1px solid var(--rule); }
+header { padding-bottom: 8px; }
+
+/* Inputs */
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px 28px; }
+label.field { display: grid; gap: 6px; font-size: 14px; font-weight: 600; color: var(--ink); }
+input, select { font: inherit; font-size: 15px; color: var(--ink); background: var(--field); border: 1px solid var(--rule); border-radius: 6px; padding: 9px 10px; min-width: 0; width: 100%; box-sizing: border-box; }
+input[type="number"] { font-variant-numeric: tabular-nums; text-align: right; }
+input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid var(--moss); outline-offset: 1px; }
+.lines { display: grid; gap: 8px; }
+.line { display: grid; grid-template-columns: minmax(0, 1fr) 140px 36px; gap: 8px; align-items: center; }
+.line.once { grid-template-columns: minmax(0, 1fr) 120px 92px 120px 36px; }
+.colhead { display: grid; grid-template-columns: minmax(0, 1fr) 140px 36px; gap: 8px; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.colhead.once { grid-template-columns: minmax(0, 1fr) 120px 92px 120px 36px; }
+.colhead span.r { text-align: right; }
+button { font: inherit; cursor: pointer; }
+.x { background: none; border: 0; color: var(--muted); font-size: 20px; line-height: 1; padding: 6px; border-radius: 6px; }
+.x:hover { color: var(--ink); }
+.add { margin-top: 10px; background: none; border: 0; padding: 4px 0; color: var(--moss); font-weight: 600; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
+.sub { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--rule); font-size: 14px; font-variant-numeric: tabular-nums; }
+.sub b { color: var(--ink); }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 32px 40px; }
+.two > div { min-width: 0; }
+
+/* The answer */
+.answer { font-size: clamp(22px, 3.4vw, 28px); line-height: 1.3; font-weight: 700; color: var(--ink); margin: 0 0 18px; max-width: 32ch; text-wrap: balance; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px 28px; margin: 0; }
+.facts div { border-top: 1px solid var(--rule-strong); padding-top: 8px; }
+.facts dt { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.facts dd { margin: 2px 0 0; font-size: 22px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+.facts dd small { display: block; font-size: 13px; font-weight: 500; color: var(--muted); }
+
+/* Table */
+.tbl { overflow-x: auto; margin-top: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
+th, td { padding: 8px 0 8px 14px; border-bottom: 1px solid var(--rule); text-align: right; white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; padding-left: 0; }
+thead th { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--rule-strong); }
+td.close { font-weight: 700; color: var(--ink); }
+tr.low td.close { color: var(--warn); }
+tr.out td.close { color: var(--bad); }
+td .tag { font-size: 12px; font-weight: 600; margin-left: 6px; }
+tr.low td .tag { color: var(--warn); }
+tr.out td .tag { color: var(--bad); }
+.legend { font-size: 13px; color: var(--muted); margin: 10px 0 0; }
+.actions { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 14px; }
+footer { margin-top: 48px; padding-top: 14px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--muted); }
+footer p { margin: 0 0 4px; }
+
+@media (max-width: 560px) {
+  .line.once, .colhead.once { grid-template-columns: minmax(0, 1fr) 36px; }
+  .line.once .m, .line.once .d, .line.once .a { grid-column: 1 / 2; }
+  .colhead.once span:not(:first-child) { display: none; }
+  .line.once { padding-bottom: 10px; border-bottom: 1px solid var(--rule); }
+  .line.once .x { grid-row: 1; grid-column: 2; }
+  .line { grid-template-columns: minmax(0, 1fr) 112px 36px; }
+  .colhead { grid-template-columns: minmax(0, 1fr) 112px 36px; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
+</style>
+<style>body{margin:0}</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <p class="brand">SageWell Advisors · Tony Franco</p>
+    <h1>Cash runway calculator</h1>
+    <p class="lede">Put in the cash you have today, what comes in and goes out in a normal month, and any one-time items you can see coming. It shows how many months the cash lasts and walks it forward month by month.</p>
+    <p class="note">The numbers filled in are made-up sample data. Change any of them. Nothing you type is saved or sent anywhere.</p>
+  </header>
+
+  <section aria-labelledby="h-start">
+    <h2 id="h-start">Where you start</h2>
+    <p class="hint">The buffer is the lowest balance you'd want to see before you act.</p>
+    <div class="grid2">
+      <label class="field" for="cash">Cash on hand today
+        <input id="cash" type="number" inputmode="decimal" step="100">
+      </label>
+      <label class="field" for="buffer">Cash buffer (optional)
+        <input id="buffer" type="number" inputmode="decimal" step="100">
+      </label>
+      <label class="field" for="start">First month
+        <input id="start" type="month">
+      </label>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-month">
+    <h2 id="h-month">A normal month</h2>
+    <p class="hint">Use what you expect each month, not the best month or the worst.</p>
+    <div class="two">
+      <div>
+        <div class="colhead"><span>Cash in</span><span class="r">Per month</span><span></span></div>
+        <div class="lines" id="ins"></div>
+        <button class="add" type="button" data-add="ins">Add a line</button>
+        <div class="sub"><span>Total in</span><b id="totIn"></b></div>
+      </div>
+      <div>
+        <div class="colhead"><span>Cash out</span><span class="r">Per month</span><span></span></div>
+        <div class="lines" id="outs"></div>
+        <button class="add" type="button" data-add="outs">Add a line</button>
+        <div class="sub"><span>Total out</span><b id="totOut"></b></div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-once">
+    <h2 id="h-once">One-time items</h2>
+    <p class="hint">A big inventory buy, a tax payment, a loan coming in. Leave this empty if there aren't any.</p>
+    <div class="colhead once"><span>Item</span><span>Month</span><span>In or out</span><span class="r">Amount</span><span></span></div>
+    <div class="lines" id="once"></div>
+    <button class="add" type="button" data-add="once">Add a one-time item</button>
+  </section>
+
+  <section aria-labelledby="h-answer" aria-live="polite">
+    <h2 id="h-answer" class="brand" style="margin-bottom:10px">The answer</h2>
+    <p class="answer" id="answer"></p>
+    <dl class="facts">
+      <div><dt>Months of runway</dt><dd id="fRunway"></dd></div>
+      <div><dt>Normal month</dt><dd id="fNet"></dd></div>
+      <div><dt>Cash in 12 months</dt><dd id="fLow"></dd></div>
+      <div><dt>Above your buffer</dt><dd id="fBuf"></dd></div>
+    </dl>
+  </section>
+
+  <section aria-labelledby="h-table">
+    <h2 id="h-table">Month by month</h2>
+    <p class="hint">The next 24 months, carried forward from today's cash.</p>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Month</th><th>Cash in</th><th>Cash out</th><th>One-time</th><th>Net</th><th>Closing cash</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p class="legend">Closing cash turns amber below your buffer and red below zero.</p>
+    <div class="actions">
+      <button class="add" type="button" id="reset">Put the sample numbers back</button>
+      <button class="add" type="button" id="clear">Clear everything</button>
+    </div>
+  </section>
+
+  <footer>
+    <p>Built by Tony Franco, SageWell Advisors.</p>
+    <p>A planning sketch, not accounting advice. Real cash moves by the week, so use this for the big picture.</p>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var HORIZON = 24;
+  var SAMPLE = {
+    cash: 60000, buffer: 15000,
+    ins: [["Online sales", 42000], ["Wholesale orders", 9000]],
+    outs: [["Inventory purchases", 18000], ["Payroll", 22000], ["Marketing", 7500], ["Software and fees", 2200], ["Rent and other", 4800]],
+    once: [["Holiday inventory buy", 3, "out", 20000], ["Equipment", 5, "out", 6000], ["Line of credit draw", 6, "in", 15000]]
+  };
+  var $ = function (id) { return document.getElementById(id); };
+  var money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+  function fmt(n) { return n < 0 ? "-" + money.format(-n) : money.format(n); }
+  function signed(n) { return n > 0 ? "+" + money.format(n) : fmt(n); }
+  function num(v) { var n = parseFloat(String(v).replace(/[$,\s]/g, "")); return isFinite(n) ? n : 0; }
+  var uid = 0;
+
+  function startDate() {
+    var v = $("start").value;
+    if (/^\d{4}-\d{2}$/.test(v)) { var p = v.split("-"); return new Date(+p[0], +p[1] - 1, 1); }
+    var d = new Date(); return new Date(d.getFullYear(), d.getMonth() + 1, 1);
+  }
+  function monthName(i, long) {
+    var s = startDate(); var d = new Date(s.getFullYear(), s.getMonth() + i - 1, 1);
+    return d.toLocaleDateString("en-US", { month: long ? "long" : "short", year: "numeric" });
+  }
+
+  function lineRow(listId, label, amount) {
+    uid++;
+    var row = document.createElement("div"); row.className = "line";
+    row.innerHTML =
+      '<input type="text" id="l' + uid + '" aria-label="Line name" placeholder="Name">' +
+      '<input type="number" id="a' + uid + '" aria-label="Amount per month" inputmode="decimal" step="100" placeholder="0">' +
+      '<button class="x" type="button" aria-label="Remove line">&times;</button>';
+    row.children[0].value = label || ""; row.children[1].value = amount == null ? "" : amount;
+    row.children[2].addEventListener("click", function () { row.remove(); calc(); });
+    $(listId).appendChild(row);
+  }
+  function onceRow(label, month, dir, amount) {
+    uid++;
+    var row = document.createElement("div"); row.className = "line once";
+    var opts = ""; for (var i = 1; i <= HORIZON; i++) opts += '<option value="' + i + '">' + monthName(i) + "</option>";
+    row.innerHTML =
+      '<input type="text" id="o' + uid + '" aria-label="Item name" placeholder="Item">' +
+      '<select class="m" id="m' + uid + '" aria-label="Month">' + opts + "</select>" +
+      '<select class="d" id="d' + uid + '" aria-label="In or out"><option value="out">Out</option><option value="in">In</option></select>' +
+      '<input class="a" type="number" id="v' + uid + '" aria-label="Amount" inputmode="decimal" step="100" placeholder="0">' +
+      '<button class="x" type="button" aria-label="Remove item">&times;</button>';
+    row.children[0].value = label || ""; row.children[1].value = String(month || 1);
+    row.children[2].value = dir || "out"; row.children[3].value = amount == null ? "" : amount;
+    row.children[4].addEventListener("click", function () { row.remove(); calc(); });
+    $("once").appendChild(row);
+  }
+  function refreshMonthLabels() {
+    document.querySelectorAll("#once select.m").forEach(function (sel) {
+      for (var i = 0; i < sel.options.length; i++) sel.options[i].textContent = monthName(i + 1);
+    });
+  }
+
+  function sumList(id) {
+    var t = 0; document.querySelectorAll("#" + id + " .line").forEach(function (r) { t += num(r.children[1].value); }); return t;
+  }
+
+  function calc() {
+    var cash = num($("cash").value);
+    var bufRaw = $("buffer").value.trim(); var buffer = bufRaw === "" ? null : num(bufRaw);
+    var tin = sumList("ins"), tout = sumList("outs");
+    $("totIn").textContent = fmt(tin); $("totOut").textContent = fmt(tout);
+    var once = {};
+    document.querySelectorAll("#once .line").forEach(function (r) {
+      var m = +r.children[1].value, amt = num(r.children[3].value);
+      if (!amt) return; once[m] = (once[m] || 0) + (r.children[2].value === "in" ? Math.abs(amt) : -Math.abs(amt));
+    });
+    var bal = cash, rows = "", outMonth = null, bufMonth = null, bal12 = 0;
+    for (var i = 1; i <= HORIZON; i++) {
+      var o = once[i] || 0, net = tin - tout + o; bal += net;
+      if (i === 12) bal12 = bal;
+      if (outMonth === null && bal < 0) outMonth = i;
+      if (buffer !== null && bufMonth === null && bal < buffer) bufMonth = i;
+      var cls = bal < 0 ? "out" : (buffer !== null && bal < buffer ? "low" : "");
+      var tag = bal < 0 ? '<span class="tag">out of cash</span>' : (cls === "low" ? '<span class="tag">below buffer</span>' : "");
+      rows += '<tr class="' + cls + '"><td>' + monthName(i) + "</td><td>" + fmt(tin) + "</td><td>" + fmt(-tout) + "</td><td>" +
+        (o ? signed(o) : "") + "</td><td>" + signed(net) + '</td><td class="close">' + fmt(bal) + tag + "</td></tr>";
+    }
+    $("rows").innerHTML = rows;
+
+    var monthly = tin - tout;
+    $("fNet").innerHTML = signed(monthly) + "<small>" + (monthly < 0 ? "more going out than coming in" : monthly > 0 ? "more coming in than going out" : "in and out match") + "</small>";
+    $("fLow").innerHTML = fmt(bal12) + "<small>end of " + monthName(12) + "</small>";
+
+    if (outMonth !== null) {
+      var full = outMonth - 1;
+      $("fRunway").innerHTML = full + (full === 1 ? " month" : " months") + "<small>cash goes negative in " + monthName(outMonth) + "</small>";
+      $("answer").textContent = full === 0
+        ? "Cash goes negative in the first month, " + monthName(1, true) + "."
+        : "Your cash lasts about " + full + (full === 1 ? " month" : " months") + ". It goes negative in " + monthName(outMonth, true) + ".";
+    } else {
+      $("fRunway").innerHTML = "24+ months<small>no shortfall in the next 24 months</small>";
+      $("answer").textContent = monthly >= 0
+        ? "Cash holds for the next 24 months. A normal month adds " + fmt(monthly) + "."
+        : "Cash holds for the next 24 months, but a normal month uses " + fmt(-monthly) + ".";
+    }
+    if (buffer === null) $("fBuf").innerHTML = "&ndash;<small>no buffer set</small>";
+    else if (bufMonth === null) $("fBuf").innerHTML = "24+ months<small>stays above " + fmt(buffer) + "</small>";
+    else $("fBuf").innerHTML = (bufMonth - 1) + (bufMonth - 1 === 1 ? " month" : " months") + "<small>below " + fmt(buffer) + " in " + monthName(bufMonth) + "</small>";
+  }
+
+  function load(d) {
+    $("ins").innerHTML = ""; $("outs").innerHTML = ""; $("once").innerHTML = "";
+    $("cash").value = d.cash; $("buffer").value = d.buffer == null ? "" : d.buffer;
+    d.ins.forEach(function (l) { lineRow("ins", l[0], l[1]); });
+    d.outs.forEach(function (l) { lineRow("outs", l[0], l[1]); });
+    d.once.forEach(function (l) { onceRow(l[0], l[1], l[2], l[3]); });
+    calc();
+  }
+
+  (function () { var d = new Date(); var n = new Date(d.getFullYear(), d.getMonth() + 1, 1);
+    $("start").value = n.getFullYear() + "-" + String(n.getMonth() + 1).padStart(2, "0"); })();
+
+  document.addEventListener("input", function (e) { if (e.target.id === "start") refreshMonthLabels(); calc(); });
+  document.addEventListener("change", calc);
+  document.querySelectorAll("[data-add]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var t = b.getAttribute("data-add");
+      if (t === "once") onceRow("", 1, "out", ""); else lineRow(t, "", "");
+      calc();
+    });
+  });
+  $("reset").addEventListener("click", function () { load(SAMPLE); });
+  $("clear").addEventListener("click", function () { load({ cash: "", buffer: null, ins: [["", ""]], outs: [["", ""]], once: [] }); });
+  load(SAMPLE);
+})();
+</script>
+</body>
+</html>
