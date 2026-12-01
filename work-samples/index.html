@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SageWell Work Samples</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: a site page in one reading column. Each example is a short problem, what the tool does, then a small cut of the tool itself set off by a rule. Matches the live site (moss on sand, one sans family). */
+:root {
+  --bg: #F1EDE4;
+  --ink: #2B3323;
+  --body: #4E5242;
+  --muted: #7A7D6C;
+  --rule: rgba(43, 51, 35, .14);
+  --rule-strong: #2B3323;
+  --moss: #4A5A30;
+  --sand: #D9C9A3;
+  --btn-ink: #34402A;
+  --font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1B1E17; --ink: #ECE8DD; --body: #C4C3B5; --muted: #9A9C8C; --rule: rgba(236, 232, 221, .14); --rule-strong: #ECE8DD;
+    --moss: #B5C48F; --sand: #CDBB8F; --btn-ink: #232A1B; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1B1E17; --ink: #ECE8DD; --body: #C4C3B5; --muted: #9A9C8C; --rule: rgba(236, 232, 221, .14); --rule-strong: #ECE8DD;
+  --moss: #B5C48F; --sand: #CDBB8F; --btn-ink: #232A1B; color-scheme: dark;
+}
+html, body { background: var(--bg); }
+body { color: var(--body); font-family: var(--font); font-size: 18px; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+.wrap { max-width: 780px; margin: 0 auto; padding-block: 56px 88px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.draft { font-size: 13px; color: var(--muted); margin: 0 0 28px; padding-bottom: 10px; border-bottom: 1px dashed var(--rule); }
+p { margin: 0 0 16px; }
+h1 { font-size: clamp(34px, 6vw, 46px); line-height: 1.1; font-weight: 700; letter-spacing: -.02em; color: var(--ink); margin: 0 0 22px; text-wrap: balance; }
+.lede { font-size: clamp(19px, 2.6vw, 22px); line-height: 1.5; font-weight: 500; color: var(--ink); max-width: 38ch; }
+.intro { max-width: 60ch; }
+article { margin-top: 64px; padding-top: 40px; border-top: 1px solid var(--rule-strong); }
+.kind { font-size: 13px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--moss); margin: 0 0 8px; }
+h2 { font-size: clamp(26px, 4vw, 32px); line-height: 1.2; font-weight: 700; letter-spacing: -.01em; color: var(--ink); margin: 0 0 18px; text-wrap: balance; }
+.copy { max-width: 62ch; }
+.copy b { color: var(--ink); font-weight: 600; }
+
+/* The cut of the tool, set off by a thin rule, smaller type */
+.sample { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--rule); font-size: 15px; line-height: 1.55; }
+.sample-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.sample-head h3 { font-size: 17px; font-weight: 700; color: var(--ink); margin: 0; }
+.sample-head span { font-size: 13px; color: var(--muted); }
+.sample h4 { font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 18px 0 6px; }
+.sample p { margin: 0 0 8px; }
+.sample p b { color: var(--ink); font-weight: 600; }
+.sample ul { margin: 0; padding-left: 18px; }
+.sample li { margin-bottom: 4px; }
+.tbl { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 7px 12px 7px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th:last-child, td:last-child { padding-right: 0; }
+thead th { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--rule-strong); white-space: nowrap; }
+td.n, th.n { text-align: right; white-space: nowrap; }
+tr.tot td { font-weight: 700; color: var(--ink); border-top: 1px solid var(--rule-strong); }
+.fine { font-size: 13px; color: var(--muted); margin-top: 8px; }
+
+/* Tools */
+.tools { margin-top: 72px; padding-top: 40px; border-top: 1px solid var(--rule-strong); }
+.tool { display: grid; gap: 4px; padding: 16px 0; border-bottom: 1px solid var(--rule); }
+.tool a.name { font-size: 20px; font-weight: 700; color: var(--ink); text-decoration: underline; text-decoration-color: var(--moss); text-underline-offset: 4px; width: fit-content; }
+.tool p { margin: 0; max-width: 60ch; }
+.tool .where { font-size: 14px; color: var(--muted); }
+.tool .where a { color: var(--body); text-decoration: underline; text-underline-offset: 3px; }
+
+.close { margin-top: 72px; }
+.close h2 { font-size: 28px; }
+a.btn { display: inline-block; background: var(--sand); color: var(--btn-ink); font-size: 16px; font-weight: 700; text-decoration: none; padding: 15px 28px; border-radius: 6px; }
+a:focus-visible { outline: 2px solid var(--moss); outline-offset: 3px; }
+footer { margin-top: 64px; padding-top: 14px; border-top: 1px solid var(--rule); font-size: 14px; color: var(--muted); }
+</style>
+<style>body{margin:0}</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>What the work looks like</h1>
+    <p class="lede">A few real tools from recent client work, so you can see what changes in a business week to week.</p>
+    <p class="intro">Names are taken out and every number on this page is made up. The shape of each tool, and how the team uses it, is how it ran. Every business is different, so none of these get copied as is. They show how I take a lot of moving parts and turn them into something a team can run.</p>
+  </header>
+
+  <!-- 1 -->
+  <article aria-labelledby="ex1">
+    <p class="kind">Cadence · services business</p>
+    <h2 id="ex1">A weekly operating report the team runs from</h2>
+    <div class="copy">
+      <p><b>The problem.</b> The team had a big spreadsheet with every task in one place, and a separate set of numbers at month end. Neither one said what really moved the business that week.</p>
+      <p><b>What it does.</b> One short report the team puts out every Friday. It covers what moved the business, for better or worse, the adjustments the team is making, and what's coming up that they'll hit head on. Each decision shows up in the cash flow, so the owners see the business and the numbers together.</p>
+    </div>
+    <div class="sample">
+      <div class="sample-head"><h3>Operating plan, week 6</h3><span>Sample, made-up numbers</span></div>
+      <h4>This week at a glance</h4>
+      <p><b>Cash.</b> Tightest day this month is the 18th, at about $6,500. The month closes about $9,000 ahead.</p>
+      <p><b>Clients.</b> Two new clients start Monday. One renewal is still open.</p>
+      <p><b>Decisions needed.</b> Whether to hire for the open role now or in March, by Thursday.</p>
+      <h4>Decisions log</h4>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Week</th><th>Decision</th><th>Cash impact</th><th>Owner</th></tr></thead>
+          <tbody>
+            <tr><td>5</td><td>Offer a small discount for paying early</td><td>+$8,000 this month</td><td>Finance lead</td></tr>
+            <tr><td>5</td><td>Pause two software renewals</td><td>+$450 a month</td><td>Finance lead</td></tr>
+            <tr><td>6</td><td>Add a second person to the client launch</td><td>&minus;$1,200 this month</td><td>Integrator</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </article>
+
+  <!-- 2 -->
+  <article aria-labelledby="ex2">
+    <p class="kind">Clarity · services business</p>
+    <h2 id="ex2">A rolling 13-week cash flow view</h2>
+    <div class="copy">
+      <p><b>The problem.</b> The books were run one month at a time. Nobody saw much until the month was over and someone said here's how it ended.</p>
+      <p><b>What it does.</b> A week-by-week view of the main cash in and out, not every little thing. The finance lead updates it before the Friday review, and each assumption carries a confidence rating so the owners see how sure the team is, not only the number. It ties to the weekly report, so each decision shows up in the cash flow.</p>
+    </div>
+    <div class="sample">
+      <div class="sample-head"><h3>13-week cash view, first six weeks</h3><span>Sample, made-up numbers</span></div>
+      <div class="tbl">
+        <table>
+          <thead><tr><th></th><th class="n">Wk 1</th><th class="n">Wk 2</th><th class="n">Wk 3</th><th class="n">Wk 4</th><th class="n">Wk 5</th><th class="n">Wk 6</th></tr></thead>
+          <tbody>
+            <tr><td>Cash in</td><td class="n">14,000</td><td class="n">6,500</td><td class="n">3,000</td><td class="n">61,000</td><td class="n">12,000</td><td class="n">5,000</td></tr>
+            <tr><td>Cash out</td><td class="n">&minus;9,500</td><td class="n">&minus;7,000</td><td class="n">&minus;8,000</td><td class="n">&minus;52,000</td><td class="n">&minus;9,000</td><td class="n">&minus;6,500</td></tr>
+            <tr><td>Net</td><td class="n">4,500</td><td class="n">&minus;500</td><td class="n">&minus;5,000</td><td class="n">9,000</td><td class="n">3,000</td><td class="n">&minus;1,500</td></tr>
+            <tr class="tot"><td>Closing cash</td><td class="n">24,500</td><td class="n">24,000</td><td class="n">19,000</td><td class="n">28,000</td><td class="n">31,000</td><td class="n">29,500</td></tr>
+            <tr><td>Confidence</td><td class="n">High</td><td class="n">High</td><td class="n">Medium</td><td class="n">Medium</td><td class="n">Medium</td><td class="n">Low</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="fine">Opening cash $20,000. Confidence is high at 80% or more, medium at 50% or more, low below that.</p>
+    </div>
+  </article>
+
+  <!-- 3 -->
+  <article aria-labelledby="ex3">
+    <p class="kind">Cadence and Clarity · consumer product brand</p>
+    <h2 id="ex3">A Monday sales and inventory snapshot</h2>
+    <div class="copy">
+      <p><b>The problem.</b> The brand sells through several channels, and each one reports its own way. The team needed one plain read each week on what sold and how much stock is left.</p>
+      <p><b>What it does.</b> A Monday email built from the brand's own workbook. Four weeks of units by channel against the prior four weeks and last year, the top sellers with weeks on hand, then a few plain notes on what moved and why.</p>
+    </div>
+    <div class="sample">
+      <div class="sample-head"><h3>Weekly snapshot, 4 weeks ending the 15th</h3><span>Sample, made-up numbers</span></div>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Channel</th><th class="n">Units</th><th class="n">vs prior 4</th><th class="n">vs last year</th></tr></thead>
+          <tbody>
+            <tr><td>Marketplace A</td><td class="n">3,100</td><td class="n">&minus;8%</td><td class="n">+3%</td></tr>
+            <tr><td>Website</td><td class="n">1,400</td><td class="n">+18%</td><td class="n">+6%</td></tr>
+            <tr><td>Wholesale</td><td class="n">700</td><td class="n">+30%</td><td class="n">+22%</td></tr>
+            <tr class="tot"><td>Total</td><td class="n">5,200</td><td class="n">+2%</td><td class="n">+6%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h4>Notes</h4>
+      <ul>
+        <li>Marketplace A eased, but stock there is healthy. This is pace, not supply.</li>
+        <li>Wholesale is up on both the prior four weeks and last year.</li>
+        <li>Top sellers sit at 18 to 40 weeks on hand.</li>
+      </ul>
+    </div>
+  </article>
+
+  <!-- Tools -->
+  <section class="tools" aria-labelledby="tools">
+    <p class="kind">Free tools</p>
+    <h2 id="tools">Try one yourself</h2>
+    <div class="tool">
+      <a class="name" href="../cash-runway/">Cash runway calculator</a>
+      <p>Put in your cash on hand, a normal month in and out, and any one-time items. It shows how many months the cash lasts, month by month.</p>
+      <p class="where">Runs in your browser. The code is on <a href="https://github.com/mgbman11-afk/sagewell-work-samples">GitHub</a>.</p>
+    </div>
+  </section>
+
+  <section class="close" aria-labelledby="talk">
+    <h2 id="talk">Want to see how this would look for your business?</h2>
+    <p class="copy">We'd start with a conversation about where things stand.</p>
+    <a class="btn" href="https://www.sagewelladvisors.com/appointments">Talk to Tony</a>
+  </section>
+
+  <footer>Tony Franco · SageWell Advisors · Every figure on this page is made up.</footer>
+</div>
+</body>
+</html>
